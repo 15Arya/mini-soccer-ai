@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Match replay</title>
+<style>
+body{font:16px system-ui,sans-serif;margin:0 auto;max-width:900px;padding:20px;background:#f4f6f5;color:#1c2b2d}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:20px;font-weight:600}
+.a{color:#a8402b}.b{color:#1d5c8c}canvas{width:100%;display:block;margin:12px 0;border-radius:6px}
+.bar{display:flex;gap:12px;align-items:center}input{flex:1}button,select{font:inherit;padding:6px 14px}
+</style></head><body>
+<header><span class="a" id="n0"></span><span id="score" role="status"></span><span class="b" id="n1"></span></header>
+<canvas id="c" width="1240" height="840" aria-label="Soccer pitch"></canvas>
+<div class="bar"><button id="play">Pause</button><input id="at" type="range" min="0" value="0" aria-label="Time">
+<span id="clock"></span><select id="speed" aria-label="Speed"><option value="1">1x</option><option value="2" selected>2x</option><option value="4">4x</option></select></div>
+<script>
+const D=/*DATA*/null,$=i=>document.getElementById(i),g=$("c").getContext("2d"),K=20,X=x=>(x+31)*K,Y=y=>(21-y)*K;
+let t=0,on=true,last=0;$("n0").textContent=D.names[0]+" →";$("n1").textContent="← "+D.names[1];$("at").max=D.frames.length-1;
+function ring(x,y,r,fill,line){g.beginPath();g.arc(X(x),Y(y),r*K,0,7);if(fill){g.fillStyle=fill;g.fill()}if(line){g.strokeStyle=line;g.stroke()}}
+function draw(){const i=Math.min(D.frames.length-2,Math.floor(t)),f=t-i,[p,b,o,s]=D.frames[i],[q,c]=D.frames[i+1];
+ const mix=(u,v)=>Math.hypot(u[0]-v[0],u[1]-v[1])>6?u:[u[0]+(v[0]-u[0])*f,u[1]+(v[1]-u[1])*f];
+ g.fillStyle="#3f8a5b";g.fillRect(0,0,1240,840);g.lineWidth=3;g.strokeStyle="#ffffffcc";g.strokeRect(X(-30),Y(20),60*K,40*K);
+ g.beginPath();g.moveTo(X(0),Y(20));g.lineTo(X(0),Y(-20));g.stroke();ring(0,0,5,null,"#ffffffcc");
+ g.fillStyle="#fff";g.fillRect(X(-30)-12,Y(3.5),12,7*K);g.fillRect(X(30),Y(3.5),12,7*K);
+ for(let k=0;k<10;k++){const m=mix([p[2*k],p[2*k+1]],[q[2*k],q[2*k+1]]);g.lineWidth=k==o?5:2;ring(m[0],m[1],.8,k<5?"#c8553d":"#2f7ab5",k==o?"#ffe27a":k%5?"#fff":"#111")}
+ const m=mix(b,c);g.lineWidth=2;ring(m[0],m[1],.4,"#fff","#111");
+ $("score").textContent=s[0]+" - "+s[1];$("clock").textContent=(i/5).toFixed(0)+" s";$("at").value=i}
+function tick(n){if(on&&last){t+=(n-last)/200*$("speed").value;if(t>=D.frames.length-1){t=D.frames.length-1.001;on=false;$("play").textContent="Play"}}last=n;draw();requestAnimationFrame(tick)}
+$("play").onclick=()=>{if(!on&&t>D.frames.length-2)t=0;on=!on;$("play").textContent=on?"Pause":"Play"};$("at").oninput=e=>{t=+e.target.value};requestAnimationFrame(tick);
+</script></body></html>
